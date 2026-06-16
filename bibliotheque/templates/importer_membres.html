@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block contenu %}
+<a href="/membres" class="btn btn-outline-secondary mb-3"><i class="bi bi-arrow-left"></i> Retour aux élèves</a>
+<h2 class="mb-4"><i class="bi bi-upload"></i> Ajouter plusieurs élèves</h2>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-keyboard"></i> Saisie rapide</h5>
+                <p class="text-muted small">Un élève par ligne, séparé par des <code>;</code><br>
+                Format : <code>nom;prenom;classe</code><br>
+                Exemple : <code>Dupont;Marie;6ème A</code></p>
+                <form method="POST">
+                    <textarea name="saisie" class="form-control font-monospace" rows="10"
+                              placeholder="Dupont;Marie;6ème A&#10;Martin;Lucas;5ème B&#10;Bernard;Emma;3ème C"></textarea>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <i class="bi bi-plus-circle"></i> Ajouter ces élèves
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-file-earmark-spreadsheet"></i> Import depuis Excel / CSV</h5>
+                <p class="text-muted small">Ton fichier Excel doit avoir ces colonnes :<br>
+                <code>nom</code> &nbsp;|&nbsp; <code>prenom</code> &nbsp;|&nbsp; <code>classe</code><br>
+                Enregistre-le en <strong>.csv</strong> depuis Excel.</p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Fichier CSV</label>
+                        <input type="file" name="fichier" class="form-control" accept=".csv">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-upload"></i> Importer le fichier
+                    </button>
+                </form>
+                <hr>
+                <a href="/static/modeles/modele_eleves.csv" class="btn btn-outline-secondary w-100" download>
+                    <i class="bi bi-download"></i> Télécharger le modèle Excel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

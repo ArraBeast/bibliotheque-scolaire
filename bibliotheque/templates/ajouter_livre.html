@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="card-title mb-4"><i class="bi bi-journal-plus"></i> Ajouter un livre</h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Titre *</label>
+                        <input type="text" name="titre" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Auteur *</label>
+                        <input type="text" name="auteur" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre d'exemplaires</label>
+                        <input type="number" name="quantite" class="form-control" value="1" min="1">
+                        <div class="form-text">Combien de copies physiques de ce livre possède la bibliothèque ?</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ajouter</button>
+                    <a href="/livres" class="btn btn-secondary w-100 mt-2">Annuler</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

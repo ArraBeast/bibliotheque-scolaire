@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="card-title mb-4"><i class="bi bi-arrow-left-right"></i> Nouvel emprunt</h3>
+                <form method="POST">
+
+                    <!-- Recherche élève -->
+                    <div class="mb-3">
+                        <label class="form-label">Élève *</label>
+                        <input type="text" id="recherche-eleve" class="form-control"
+                               placeholder="Taper le nom ou prénom..." autocomplete="off">
+                        <div id="resultats-eleve" class="list-group mt-1" style="position:absolute;z-index:100;width:calc(100% - 3rem)"></div>
+                        <input type="hidden" name="membre_id" id="membre_id" required>
+                        <div id="eleve-selectionne" class="mt-2 text-success fw-bold"></div>
+                    </div>
+
+                    <!-- Recherche livre -->
+                    <div class="mb-3">
+                        <label class="form-label">Livre *</label>
+                        <input type="text" id="recherche-livre" class="form-control"
+                               placeholder="Taper le titre ou l'auteur..." autocomplete="off">
+                        <div id="resultats-livre" class="list-group mt-1" style="position:absolute;z-index:100;width:calc(100% - 3rem)"></div>
+                        <input type="hidden" name="livre_id" id="livre_id" required>
+                        <div id="livre-selectionne" class="mt-2 text-success fw-bold"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date de retour prévue *</label>
+                        <input type="date" name="date_retour_prevue" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 fw-bold">Enregistrer l'emprunt</button>
+                    <a href="/" class="btn btn-secondary w-100 mt-2">Annuler</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setupRecherche(inputId, resultatId, hiddenId, selectionneId, apiUrl, formatLabel) {
+    const input = document.getElementById(inputId);
+    const resultats = document.getElementById(resultatId);
+    const hidden = document.getElementById(hiddenId);
+    const selectionne = document.getElementById(selectionneId);
+
+    input.addEventListener("input", async () => {
+        const q = input.value.trim();
+        if (q.length < 1) { resultats.innerHTML = ""; return; }
+        const resp = await fetch(`${apiUrl}?q=${encodeURIComponent(q)}`);
+        const data = await resp.json();
+        resultats.innerHTML = "";
+        if (data.length === 0) {
+            resultats.innerHTML = '<div class="list-group-item text-muted">Aucun résultat</div>';
+            return;
+        }
+        data.forEach(item => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "list-group-item list-group-item-action";
+            btn.innerHTML = formatLabel(item);
+            btn.addEventListener("click", () => {
+                hidden.value = item.id;
+                selectionne.innerHTML = "✔ " + btn.textContent;
+                resultats.innerHTML = "";
+                input.value = "";
+            });
+            resultats.appendChild(btn);
+        });
+    });
+
+    document.addEventListener("click", e => {
+        if (!resultats.contains(e.target) && e.target !== input) resultats.innerHTML = "";
+    });
+}
+
+setupRecherche(
+    "recherche-eleve", "resultats-eleve", "membre_id", "eleve-selectionne",
+    "/api/recherche/eleves",
+    item => `${item.prenom} ${item.nom}` + (item.classe ? ` <span class="badge bg-secondary">${item.classe}</span>` : "")
+);
+
+setupRecherche(
+    "recherche-livre", "resultats-livre", "livre_id", "livre-selectionne",
+    "/api/recherche/livres",
+    item => `${item.titre} <span class="text-muted">— ${item.auteur}</span> <span class="badge bg-success ms-1">${item.quantite} dispo</span>`
+);
+</script>
+{% endblock %}
