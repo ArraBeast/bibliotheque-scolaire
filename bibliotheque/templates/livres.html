@@ -1,48 +1,81 @@
 {% extends "base.html" %}
 {% block contenu %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2><i class="bi bi-journal-bookmark"></i> Livres</h2>
-    <div>
-        <a href="/livres/import" class="btn btn-outline-primary me-2"><i class="bi bi-upload"></i> Importer</a>
-        <a href="/livres/ajouter" class="btn btn-primary"><i class="bi bi-plus"></i> Ajouter un livre</a>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <h1 class="mb-0">Livres</h1>
+    <div class="d-flex gap-2">
+        <a href="/livres/import" class="btn btn-outline-secondary">
+            <i class="bi bi-upload me-1"></i>Importer
+        </a>
+        <a href="/livres/ajouter" class="btn btn-primary">
+            <i class="bi bi-plus me-1"></i>Ajouter un livre
+        </a>
     </div>
 </div>
+
 <form method="GET" action="/livres" class="mb-4">
     <div class="input-group">
-        <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="text" name="q" class="form-control" placeholder="Rechercher par titre ou auteur..."
-               value="{{ recherche }}">
-        <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
-        {% if recherche %}<a href="/livres" class="btn btn-outline-danger">✕ Effacer</a>{% endif %}
+        <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" name="q" class="form-control border-start-0 ps-0"
+               placeholder="Rechercher par titre ou auteur…" value="{{ recherche }}">
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+        {% if recherche %}
+        <a href="/livres" class="btn btn-outline-secondary">✕</a>
+        {% endif %}
     </div>
 </form>
-{% if recherche %}<p class="text-muted">{{ livres|length }} résultat(s) pour « {{ recherche }} »</p>{% endif %}
+
+{% if recherche %}
+<p class="text-muted mb-3">{{ livres|length }} résultat(s) pour « {{ recherche }} »</p>
+{% endif %}
+
+{% if livres %}
 <div class="table-responsive">
-    <table class="table table-hover shadow-sm">
-        <thead class="table-primary">
-            <tr><th>Titre</th><th>Auteur</th><th>Exemplaires</th><th>Disponibles</th><th>Actions</th></tr>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Auteur</th>
+                <th class="text-center">Exemplaires</th>
+                <th class="text-center">Disponibles</th>
+                <th></th>
+            </tr>
         </thead>
         <tbody>
             {% for livre in livres %}
             <tr>
-                <td>{{ livre.titre }}</td>
-                <td>{{ livre.auteur }}</td>
+                <td class="fw-500">{{ livre.titre }}</td>
+                <td class="text-muted">{{ livre.auteur }}</td>
                 <td class="text-center">{{ livre.quantite }}</td>
                 <td class="text-center">
-                    <span class="badge bg-{{ 'success' if livre.dispo > 0 else 'danger' }} fs-6">
-                        {{ livre.dispo }}
-                    </span>
+                    {% if livre.dispo > 0 %}
+                        <span class="badge-dispo">{{ livre.dispo }}</span>
+                    {% else %}
+                        <span class="badge-indispo">0</span>
+                    {% endif %}
                 </td>
-                <td>
-                    <a href="/livres/historique/{{ livre.id }}" class="btn btn-sm btn-outline-primary me-1" title="Historique"><i class="bi bi-clock-history"></i></a>
+                <td class="text-end">
+                    <a href="/livres/historique/{{ livre.id }}" class="btn btn-sm btn-outline-secondary me-1" title="Historique">
+                        <i class="bi bi-clock-history"></i>
+                    </a>
                     <a href="/livres/supprimer/{{ livre.id }}" class="btn btn-sm btn-outline-danger"
-                       onclick="return confirm('Supprimer ce livre ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                       onclick="return confirm('Supprimer ce livre ?')" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </a>
                 </td>
             </tr>
-            {% else %}
-            <tr><td colspan="5" class="text-center text-muted">Aucun livre trouvé.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <p>Aucun livre trouvé{% if recherche %} pour « {{ recherche }} »{% endif %}.</p>
+    <a href="/livres/ajouter" class="btn btn-primary">Ajouter le premier livre</a>
+</div>
+{% endif %}
+
 {% endblock %}

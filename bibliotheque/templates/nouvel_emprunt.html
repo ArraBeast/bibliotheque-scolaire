@@ -1,39 +1,45 @@
 {% extends "base.html" %}
 {% block contenu %}
+
 <div class="row justify-content-center">
     <div class="col-md-6">
-        <div class="card shadow-sm">
+        <a href="/" class="btn btn-outline-secondary btn-sm mb-4">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-arrow-left-right me-2"></i>Nouvel emprunt
+            </div>
             <div class="card-body">
-                <h3 class="card-title mb-4"><i class="bi bi-arrow-left-right"></i> Nouvel emprunt</h3>
                 <form method="POST">
 
-                    <!-- Recherche élève -->
-                    <div class="mb-3">
+                    <div class="mb-4 position-relative">
                         <label class="form-label">Élève *</label>
                         <input type="text" id="recherche-eleve" class="form-control"
-                               placeholder="Taper le nom ou prénom..." autocomplete="off">
-                        <div id="resultats-eleve" class="list-group mt-1" style="position:absolute;z-index:100;width:calc(100% - 3rem)"></div>
+                               placeholder="Taper le nom ou prénom…" autocomplete="off">
+                        <div id="resultats-eleve" class="autocomplete-results" style="display:none"></div>
                         <input type="hidden" name="membre_id" id="membre_id" required>
-                        <div id="eleve-selectionne" class="mt-2 text-success fw-bold"></div>
+                        <div id="eleve-selectionne" class="selection-tag mt-2" style="display:none"></div>
                     </div>
 
-                    <!-- Recherche livre -->
-                    <div class="mb-3">
+                    <div class="mb-4 position-relative">
                         <label class="form-label">Livre *</label>
                         <input type="text" id="recherche-livre" class="form-control"
-                               placeholder="Taper le titre ou l'auteur..." autocomplete="off">
-                        <div id="resultats-livre" class="list-group mt-1" style="position:absolute;z-index:100;width:calc(100% - 3rem)"></div>
+                               placeholder="Taper le titre ou l'auteur…" autocomplete="off">
+                        <div id="resultats-livre" class="autocomplete-results" style="display:none"></div>
                         <input type="hidden" name="livre_id" id="livre_id" required>
-                        <div id="livre-selectionne" class="mt-2 text-success fw-bold"></div>
+                        <div id="livre-selectionne" class="selection-tag mt-2" style="display:none"></div>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label">Date de retour prévue *</label>
                         <input type="date" name="date_retour_prevue" class="form-control" required>
                     </div>
 
-                    <button type="submit" class="btn btn-warning w-100 fw-bold">Enregistrer l'emprunt</button>
-                    <a href="/" class="btn btn-secondary w-100 mt-2">Annuler</a>
+                    <button type="submit" class="btn btn-amber w-100 fw-500">
+                        <i class="bi bi-check-circle me-1"></i>Enregistrer l'emprunt
+                    </button>
+                    <a href="/" class="btn btn-outline-secondary w-100 mt-2">Annuler</a>
                 </form>
             </div>
         </div>
@@ -49,44 +55,46 @@ function setupRecherche(inputId, resultatId, hiddenId, selectionneId, apiUrl, fo
 
     input.addEventListener("input", async () => {
         const q = input.value.trim();
-        if (q.length < 1) { resultats.innerHTML = ""; return; }
+        if (q.length < 1) { resultats.style.display = "none"; return; }
         const resp = await fetch(`${apiUrl}?q=${encodeURIComponent(q)}`);
         const data = await resp.json();
         resultats.innerHTML = "";
         if (data.length === 0) {
-            resultats.innerHTML = '<div class="list-group-item text-muted">Aucun résultat</div>';
-            return;
-        }
-        data.forEach(item => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "list-group-item list-group-item-action";
-            btn.innerHTML = formatLabel(item);
-            btn.addEventListener("click", () => {
-                hidden.value = item.id;
-                selectionne.innerHTML = "✔ " + btn.textContent;
-                resultats.innerHTML = "";
-                input.value = "";
+            resultats.innerHTML = '<div class="item text-muted">Aucun résultat</div>';
+        } else {
+            data.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "item";
+                div.innerHTML = formatLabel(item);
+                div.addEventListener("click", () => {
+                    hidden.value = item.id;
+                    selectionne.innerHTML = `<i class="bi bi-check-circle-fill text-green me-1"></i>${div.textContent.trim()}`;
+                    selectionne.style.display = "block";
+                    resultats.style.display = "none";
+                    input.value = "";
+                    input.placeholder = "Modifier…";
+                });
+                resultats.appendChild(div);
             });
-            resultats.appendChild(btn);
-        });
+        }
+        resultats.style.display = "block";
     });
 
     document.addEventListener("click", e => {
-        if (!resultats.contains(e.target) && e.target !== input) resultats.innerHTML = "";
+        if (!resultats.contains(e.target) && e.target !== input) resultats.style.display = "none";
     });
 }
 
 setupRecherche(
     "recherche-eleve", "resultats-eleve", "membre_id", "eleve-selectionne",
     "/api/recherche/eleves",
-    item => `${item.prenom} ${item.nom}` + (item.classe ? ` <span class="badge bg-secondary">${item.classe}</span>` : "")
+    item => `<strong>${item.prenom} ${item.nom}</strong>` + (item.classe ? ` <span class="badge-classe ms-2">${item.classe}</span>` : "")
 );
 
 setupRecherche(
     "recherche-livre", "resultats-livre", "livre_id", "livre-selectionne",
     "/api/recherche/livres",
-    item => `${item.titre} <span class="text-muted">— ${item.auteur}</span> <span class="badge bg-success ms-1">${item.quantite} dispo</span>`
+    item => `<strong>${item.titre}</strong> <span class="text-muted">— ${item.auteur}</span> <span class="badge-dispo ms-2">${item.dispo} dispo</span>`
 );
 </script>
 {% endblock %}

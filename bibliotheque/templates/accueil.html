@@ -1,23 +1,45 @@
 {% extends "base.html" %}
 {% block contenu %}
-<h2 class="mb-4"><i class="bi bi-clock-history"></i> Emprunts en cours</h2>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="mb-0">Emprunts en cours</h1>
+    </div>
+    <a href="/emprunts/nouveau" class="btn btn-amber">
+        <i class="bi bi-plus-circle me-1"></i> Nouvel emprunt
+    </a>
+</div>
+
 {% if emprunts %}
 <div class="table-responsive">
-    <table class="table table-hover shadow-sm">
-        <thead class="table-primary">
-            <tr><th>Élève</th><th>Livre</th><th>Emprunté le</th><th>À rendre avant le</th><th>Action</th></tr>
+    <table class="table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-person me-1"></i>Élève</th>
+                <th><i class="bi bi-book me-1"></i>Livre</th>
+                <th>Emprunté le</th>
+                <th>À rendre avant le</th>
+                <th></th>
+            </tr>
         </thead>
         <tbody>
             {% for e in emprunts %}
             <tr>
-                <td><i class="bi bi-person"></i> {{ e.prenom }} {{ e.nom }}</td>
-                <td><i class="bi bi-book"></i> {{ e.titre }}</td>
-                <td>{{ e.date_emprunt }}</td>
-                <td>{{ e.date_retour_prevue }}</td>
+                <td class="fw-500">{{ e.prenom }} {{ e.nom }}</td>
+                <td>{{ e.titre }}</td>
+                <td class="text-muted">{{ e.date_emprunt }}</td>
                 <td>
+                    {% set today = now().strftime('%Y-%m-%d') if now is defined else '' %}
+                    {% if e.date_retour_prevue and e.date_retour_prevue < today %}
+                        <span class="text-danger fw-500"><i class="bi bi-exclamation-triangle me-1"></i>{{ e.date_retour_prevue }}</span>
+                    {% else %}
+                        {{ e.date_retour_prevue }}
+                    {% endif %}
+                </td>
+                <td class="text-end">
                     <a href="/emprunts/retour/{{ e.id }}" class="btn btn-sm btn-success"
-                       onclick="return confirm('Confirmer le retour ?')">
-                        <i class="bi bi-check-circle"></i> Rendu
+                       onclick="return confirm('Confirmer le retour de ce livre ?')">
+                        <i class="bi bi-check-circle me-1"></i>Rendu
                     </a>
                 </td>
             </tr>
@@ -26,6 +48,11 @@
     </table>
 </div>
 {% else %}
-<div class="alert alert-info">Aucun emprunt en cours.</div>
+<div class="empty-state">
+    <div class="empty-icon">📖</div>
+    <p>Aucun emprunt en cours pour le moment.</p>
+    <a href="/emprunts/nouveau" class="btn btn-primary">Enregistrer un emprunt</a>
+</div>
 {% endif %}
+
 {% endblock %}

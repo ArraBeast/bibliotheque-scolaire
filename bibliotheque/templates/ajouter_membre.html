@@ -1,28 +1,37 @@
 {% extends "base.html" %}
 {% block contenu %}
+
 <div class="row justify-content-center">
     <div class="col-md-5">
-        <div class="card shadow-sm">
+        <a href="/membres" class="btn btn-outline-secondary btn-sm mb-4">
+            <i class="bi bi-arrow-left me-1"></i>Retour aux élèves
+        </a>
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-plus me-2"></i>Ajouter un élève
+            </div>
             <div class="card-body">
-                <h3 class="card-title mb-4"><i class="bi bi-person-plus"></i> Ajouter un élève</h3>
                 <form method="POST">
                     <div class="mb-3">
                         <label class="form-label">Nom *</label>
-                        <input type="text" name="nom" class="form-control" required>
+                        <input type="text" name="nom" class="form-control" placeholder="ex : Dupont" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Prénom *</label>
-                        <input type="text" name="prenom" class="form-control" required>
+                        <input type="text" name="prenom" class="form-control" placeholder="ex : Marie" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Classe</label>
-                        <input type="text" name="classe" class="form-control" placeholder="ex: 6ème A, 3ème B...">
+                    <div class="mb-4">
+                        <label class="form-label">Classe <span class="text-muted fw-400">(optionnel)</span></label>
+                        <input type="text" name="classe" class="form-control" placeholder="ex : 6ème A, 3ème B…">
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Ajouter</button>
-                    <a href="/membres" class="btn btn-secondary w-100 mt-2">Annuler</a>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-person-check me-1"></i>Ajouter cet élève
+                    </button>
+                    <a href="/membres" class="btn btn-outline-secondary w-100 mt-2">Annuler</a>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
 {% endblock %}
